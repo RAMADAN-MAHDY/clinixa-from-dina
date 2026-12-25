@@ -70,7 +70,8 @@ const config: Record<string, Knex.Config> = {
   test: {
     ...baseConfig,
     connection: {
-      filename: ':memory:',
+      // ملف مؤقت بدل الذاكرة لما الاختبارات تحتاج تنسخ ملف قاعدة البيانات (اختبارات النسخ الاحتياطي)
+      filename: process.env.SQLITE_DB_PATH || ':memory:',
     },
     migrations: {
       directory: path.join(__dirname, 'src/db/sqlite/migrations'),

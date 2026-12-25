@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../app';
 import query from '../db/sqlite/query';
+import { TEST_SETUP_LICENSE_KEY } from '../test-support/license-fixture';
 
 describe('Phase 3 — Daily Critical Path Integration Test', () => {
   let authToken = '';
@@ -15,7 +16,7 @@ describe('Phase 3 — Daily Critical Path Integration Test', () => {
     const setupRes = await request(app)
       .post('/api/setup/first-run')
       .send({
-        license_key: 'CLX-PHASE3-TEST-KEY',
+        license_key: TEST_SETUP_LICENSE_KEY,
         clinic: {
           name_ar: 'عيادة المسار الحرج',
           phone: '01012345678',
@@ -60,7 +61,11 @@ describe('Phase 3 — Daily Critical Path Integration Test', () => {
     await query('patients').del();
     await query('employee_permissions').del();
     await query('employees').del();
-    await query('branches').del();
+    // sync_outbox بتتكتب بالـ triggers مع كل insert، وفيها branch_id بيشاور على branches
+    await query('sync_outbox').del();
+    // ملاحظة: مينفعش نمسح branches هنا — الـ trigger sync_branches_delete بيكتب صف في
+    // sync_outbox بـ branch_id = OLD.id وقت المسح نفسه، فالـ FK بيرفض العملية.
+    // مش محتاجينه أصلاً: قاعدة الاختبار in-memory وبتتبني من الأول لكل ملف.
     await query('clinic_settings').del();
     await query.destroy();
   });

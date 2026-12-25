@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../../app';
 import query from '../../db/sqlite/query';
+import { TEST_SETUP_LICENSE_KEY } from '../../test-support/license-fixture';
 
 describe('Phase 6 — Sync Engine', () => {
   let authToken = '';
@@ -12,7 +13,7 @@ describe('Phase 6 — Sync Engine', () => {
     const setupRes = await request(app)
       .post('/api/setup/first-run')
       .send({
-        license_key: 'CLX-PHASE6-TEST-KEY',
+        license_key: TEST_SETUP_LICENSE_KEY,
         clinic: {
           name_ar: 'عيادة المرحلة السادسة',
           phone: '01000000000',
@@ -44,7 +45,9 @@ describe('Phase 6 — Sync Engine', () => {
     await query('employees').del();
     await query('clinic_prices').del();
     await query('clinic_settings').del();
-    await query('branches').del();
+    // ملاحظة: مينفعش نمسح branches هنا — الـ trigger sync_branches_delete بيكتب صف في
+    // sync_outbox بـ branch_id = OLD.id وقت المسح نفسه، فالـ FK بيرفض العملية.
+    // مش محتاجينه أصلاً: قاعدة الاختبار in-memory وبتتبني من الأول لكل ملف.
     await query.destroy();
   });
 

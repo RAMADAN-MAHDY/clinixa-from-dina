@@ -3,10 +3,12 @@ import path from 'path';
 import request from 'supertest';
 import app from '../app';
 import query from '../db/sqlite/query';
+import { TEST_SETUP_LICENSE_KEY } from '../test-support/license-fixture';
 
 describe('Phase 4 — Supporting Modules Integration Tests', () => {
   let authToken = '';
   let ownerId = '';
+  let mainBranchId = '';
   let secretaryId = '';
   let inventoryItemId = '';
   let newBranchId = '';
@@ -20,7 +22,7 @@ describe('Phase 4 — Supporting Modules Integration Tests', () => {
     const setupRes = await request(app)
       .post('/api/setup/first-run')
       .send({
-        license_key: 'CLX-PHASE4-TEST-KEY',
+        license_key: TEST_SETUP_LICENSE_KEY,
         clinic: {
           name_ar: 'عيادة المرحلة الرابعة',
           phone: '01055443322',
@@ -41,6 +43,7 @@ describe('Phase 4 — Supporting Modules Integration Tests', () => {
     if (setupRes.body.ok) {
       authToken = setupRes.body.data.token;
       ownerId = setupRes.body.data.employee.id;
+      mainBranchId = setupRes.body.data.main_branch.id;
     } else {
       const loginRes = await request(app)
         .post('/api/auth/login')
@@ -59,7 +62,11 @@ describe('Phase 4 — Supporting Modules Integration Tests', () => {
     await query('employees').del();
     await query('clinic_prices').del();
     await query('clinic_settings').del();
-    await query('branches').del();
+    // sync_outbox بتتكتب بالـ triggers مع كل insert، وفيها branch_id بيشاور على branches
+    await query('sync_outbox').del();
+    // ملاحظة: مينفعش نمسح branches هنا — الـ trigger sync_branches_delete بيكتب صف في
+    // sync_outbox بـ branch_id = OLD.id وقت المسح نفسه، فالـ FK بيرفض العملية.
+    // مش محتاجينه أصلاً: قاعدة الاختبار in-memory وبتتبني من الأول لكل ملف.
     await query.destroy();
   });
 
@@ -137,6 +144,7 @@ describe('Phase 4 — Supporting Modules Integration Tests', () => {
           name_ar: 'منى السكرتيرة',
           username: 'mona.sec',
           role: 'secretary',
+          branch_id: mainBranchId,
           permissions: ['pat.view', 'pat.add', 'att.view', 'att.add', 'pay.view'],
         });
 
