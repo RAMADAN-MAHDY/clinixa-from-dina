@@ -2,12 +2,12 @@ import * as crypto from 'crypto';
 
 // المفتاح السري الرئيسي الموحد المشفر (256-bit Master Signature Key)
 const KEY_CHUNKS = [
-  '86487fb5b93c3e92',
-  '1d7a3ba10c9fd4d5',
-  '55491b8e1b41e016',
-  'f055e8d33422b54b',
-  '6241d498af982b86',
-  '75f5d02b3ec5a64e',
+  '4b585a7a78767773',
+  '69776c686c4c6c78',
+  '55776e374873556d',
+  '4145617156595a53',
+  '317a317163474f32',
+  '314f4d4f324c3872',
 ];
 export const MASTER_SECRET = process.env.CLINIXA_LICENSE_SECRET || Buffer.from(KEY_CHUNKS.join(''), 'hex').toString('utf8');
 

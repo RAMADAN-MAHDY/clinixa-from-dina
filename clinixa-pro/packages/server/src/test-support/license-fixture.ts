@@ -10,7 +10,7 @@
 import { verifySetupLicenseKey } from '../modules/license/license.crypto';
 
 /** مفتاح تثبيت صالح لمدة سنة — نفس المفتاح مستخدم في كل ملفات الاختبار */
-export const TEST_SETUP_LICENSE_KEY = 'CLX-001Y-F7B4-4B87-9A3D';
+export const TEST_SETUP_LICENSE_KEY = 'CLX-001Y-5AC1-C7CF-8E30';
 
 const check = verifySetupLicenseKey(TEST_SETUP_LICENSE_KEY);
 
